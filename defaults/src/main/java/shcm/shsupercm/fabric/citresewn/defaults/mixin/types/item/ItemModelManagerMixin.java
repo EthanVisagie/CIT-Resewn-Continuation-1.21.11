@@ -4,10 +4,12 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -90,8 +92,11 @@ public abstract class ItemModelManagerMixin {
         if (!originalId.equals(stackModelId))
             return false;
 
-        Identifier defaultModelId = stack.getItem().getDefaultInstance().get(DataComponents.ITEM_MODEL);
-        return originalId.equals(defaultModelId);
+        Holder<Item> item = stack.typeHolder();
+        if (!item.areComponentsBound())
+            return false;
+
+        return originalId.equals(item.components().get(DataComponents.ITEM_MODEL));
     }
 
     private static boolean citresewn$canFallthrough(Object renderState) {
