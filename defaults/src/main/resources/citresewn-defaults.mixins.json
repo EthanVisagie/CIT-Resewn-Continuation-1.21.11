@@ -6,6 +6,7 @@
   "mixins": [
     "types.armor.EquipmentRendererMixin",
     "types.armor.LayerTextureKeyAccessor",
+    "types.armor.TrimMaterialPropertyMixin",
     "types.armor.ItemStackMixin",
     "types.enchantment.EquipmentRendererMixin",
     "types.enchantment.ItemRenderStateLayerMixin",

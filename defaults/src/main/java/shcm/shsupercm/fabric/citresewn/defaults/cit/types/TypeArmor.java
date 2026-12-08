@@ -26,10 +26,11 @@ public class TypeArmor extends CITType {
     public static final Container CONTAINER = new Container();
 
     public final Map<String, Identifier> textures = new HashMap<>();
+    public boolean showTrims = true;
 
     @Override
     public Set<PropertyKey> typeProperties() {
-        return Set.of(PropertyKey.of("texture"));
+        return Set.of(PropertyKey.of("texture"), PropertyKey.of("showtrims"));
     }
 
     @Override
@@ -65,6 +66,10 @@ public class TypeArmor extends CITType {
         }
         if (textures.size() == 0)
             throw new CITParsingException("Texture not specified", properties, -1);
+
+        PropertyValue showTrimsProp = properties.getLastWithoutMetadata("citresewn", "showtrims");
+        if (showTrimsProp != null)
+            this.showTrims = Boolean.parseBoolean(showTrimsProp.value());
     }
 
     public static class Container extends CITTypeContainer<TypeArmor> {
