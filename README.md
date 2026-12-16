@@ -12,10 +12,10 @@
 
 <p align="center">
   <a href="https://modrinth.com/mod/cit-resewn-continuation">
-    <img src="https://img.shields.io/badge/Available%20on-Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white" alt="Modrinth">
+    <img src="https://img.shields.io/modrinth/dt/cit-resewn-continuation?style=for-the-badge&logo=modrinth&logoColor=white&color=00AF5C&label=Modrinth%20Downloads" alt="Modrinth Downloads">
   </a>
   <a href="https://www.curseforge.com/minecraft/mc-mods/cit-resewn-continuation">
-    <img src="https://img.shields.io/badge/Available%20on-CurseForge-f16436?style=for-the-badge&logo=curseforge&logoColor=white" alt="CurseForge">
+    <img src="https://img.shields.io/curseforge/dt/1547171?style=for-the-badge&logo=curseforge&logoColor=white&color=f16436&label=CurseForge%20Downloads" alt="CurseForge Downloads">
   </a>
   <a href="https://github.com/EthanVisagie/CIT-Resewn-Continuation-1.21.11">
     <img src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
