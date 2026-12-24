@@ -1,3 +1,9 @@
+## 1.2.2-fork.16+26.4.1
+
+### Fixed
+
+* Fixed a crash ("Components not bound yet") when another mod draws an item before a world has loaded, such as on the title screen. Thanks to Wyvest for the fix.
+
 ## 1.2.2-fork.15+26.4.1
 
 ### What's New and Fixed
