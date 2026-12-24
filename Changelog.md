@@ -4,6 +4,7 @@
 
 * Ported CIT Resewn Continuation to Minecraft 26.4 and 26.4.1 on Fabric. One jar supports both versions.
 * Updated custom enchantment glints on items and worn armor for the reworked 26.4 rendering pipeline.
+* Fixed a crash with Improved Transparency enabled when an item display in the world showed an item with a custom enchantment glint.
 
 ## 1.2.2-fork.14+26.3
 

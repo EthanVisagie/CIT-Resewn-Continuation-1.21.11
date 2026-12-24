@@ -6,6 +6,7 @@ Fabric beta release for Minecraft 26.4 and 26.4.1. One jar supports both version
 
 * Ported CIT Resewn Continuation to Minecraft 26.4 and 26.4.1 on Fabric (Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1, with optional Mod Menu 22.0.0-rc.3 and Cloth Config 26.4.173 support).
 * Updated custom enchantment glints on items and worn armor for the reworked 26.4 rendering pipeline.
+* Fixed a crash with Improved Transparency enabled when an item display in the world showed an item with a custom enchantment glint.
 
 ### Tested With
 

@@ -2,7 +2,9 @@ package shcm.shsupercm.fabric.citresewn.defaults.mixin.types.enchantment;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import org.spongepowered.asm.mixin.Final;
@@ -49,7 +51,10 @@ public class ItemRenderStateLayerMixin {
 
         boolean keepVanillaGlint = glint != ItemStackRenderState.FoilType.NONE && enchantments.stream().anyMatch(cit -> cit.type.useGlint);
         original.call(commandQueue, matrices, displayContext, light, overlay, batchingIndex, tints, quads, keepVanillaGlint ? glint : ItemStackRenderState.FoilType.NONE);
-        if (displayContext == ItemDisplayContext.GUI) {
+        // World item displays can use the GUI context too. With improved transparency the level draws blended
+        // geometry through OIT pipelines, which the glint pipeline does not have, and would crash.
+        boolean levelUsesOit = RenderSystem.isRenderingLevel && Minecraft.getInstance().gameRenderer.useImprovedTransparency();
+        if (displayContext == ItemDisplayContext.GUI && !levelUsesOit) {
             int order = 1;
             for (CIT<TypeEnchantment> cit : enchantments) {
                 commandQueue.order(order++).submitCustomGeometry(matrices, cit.type.getItemGlintLayer(false), (pose, vertices) -> {
