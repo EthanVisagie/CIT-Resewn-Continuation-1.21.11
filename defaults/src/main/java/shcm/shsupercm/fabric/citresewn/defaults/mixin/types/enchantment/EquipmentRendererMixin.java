@@ -1,6 +1,7 @@
 package shcm.shsupercm.fabric.citresewn.defaults.mixin.types.enchantment;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
@@ -15,8 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import shcm.shsupercm.fabric.citresewn.cit.CIT;
 import shcm.shsupercm.fabric.citresewn.cit.CITContext;
 import shcm.shsupercm.fabric.citresewn.defaults.cit.types.TypeEnchantment;
@@ -40,20 +39,20 @@ public class EquipmentRendererMixin {
         return matches.isEmpty() || matches.stream().anyMatch(cit -> cit.type.useGlint);
     }
 
-    @Inject(method = RENDER_LAYERS, at = @At("TAIL"), cancellable = true)
-    private <S> void citresewn$submitGlints(EquipmentClientInfo.LayerType layerType, ResourceKey<?> assetKey,
+    @ModifyReturnValue(method = RENDER_LAYERS, at = @At("TAIL"))
+    private <S> int citresewn$submitGlints(int nextOrder, EquipmentClientInfo.LayerType layerType, ResourceKey<?> assetKey,
             Model<S> model, S state, ItemStack stack, PoseStack matrices, SubmitNodeCollector queue,
-            int light, Identifier texture, int outlineColor, int order, CallbackInfoReturnable<Integer> cir,
-            @Local(name = "nextOrder") int nextOrder, @Share("glints") LocalRef<List<CIT<TypeEnchantment>>> glints) {
+            int light, Identifier texture, int outlineColor, int order,
+            @Share("glints") LocalRef<List<CIT<TypeEnchantment>>> glints) {
         List<CIT<TypeEnchantment>> matches = glints.get();
         if (matches == null || matches.isEmpty() || nextOrder == order)
-            return;
+            return nextOrder;
 
         for (CIT<TypeEnchantment> cit : matches)
             queue.order(nextOrder++).submitModel(model, state, matrices, cit.type.getArmorGlintLayer(),
                     light, OverlayTexture.NO_OVERLAY, -1, null, 0);
 
         // Callers continue layering from the returned order, so account for the submitted glints.
-        cir.setReturnValue(nextOrder);
+        return nextOrder;
     }
 }

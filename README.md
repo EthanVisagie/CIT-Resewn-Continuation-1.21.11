@@ -41,7 +41,7 @@ The defaults module is bundled inside the main jar as a nested Fabric jar. You d
 
 ## Pack Compatibility
 
-This fork is intended to keep existing CIT Resewn and OptiFine-style CIT packs usable on Fabric 26.4.x.
+This fork is intended to keep existing CIT Resewn and OptiFine-style CIT packs usable on Fabric 26.4 and 26.4.1.
 
 Known working areas in this fork:
 - item model CITs
