@@ -10,7 +10,7 @@ Fork repository: https://github.com/EthanVisagie/CIT-Resewn-Continuation-1.21.11
 
 ## Status
 
-This fork currently targets Minecraft 26.3 on Fabric.
+This fork currently targets Minecraft 26.4 and 26.4.1 on Fabric.
 
 Current state:
 - base mod and defaults build successfully
@@ -26,22 +26,22 @@ Download release artifacts from the fork repository releases page:
 
 https://github.com/EthanVisagie/CIT-Resewn-Continuation-1.21.11/releases
 
-For Minecraft `26.3`, install the main jar:
-- `citresewn-continuation-1.2.2-fork.14+26.3.jar`
+For Minecraft `26.4` or `26.4.1`, install the main jar:
+- `citresewn-continuation-1.2.2-fork.15+26.4.1.jar`
 
 The defaults module is bundled inside the main jar as a nested Fabric jar. You do not need to install the defaults jar separately.
 
 ## Installation
 
-1. Install Fabric Loader for Minecraft `26.3`.
-2. Put `citresewn-continuation-1.2.2-fork.14+26.3.jar` in your `mods` folder.
+1. Install Fabric Loader for Minecraft `26.4` or `26.4.1`.
+2. Put `citresewn-continuation-1.2.2-fork.15+26.4.1.jar` in your `mods` folder.
 3. Launch the game once.
 4. Put any CIT-compatible resource pack in `resourcepacks`.
 5. Enable the resource pack in-game.
 
 ## Pack Compatibility
 
-This fork is intended to keep existing CIT Resewn and OptiFine-style CIT packs usable on Fabric 26.3.
+This fork is intended to keep existing CIT Resewn and OptiFine-style CIT packs usable on Fabric 26.4.x.
 
 Known working areas in this fork:
 - item model CITs
