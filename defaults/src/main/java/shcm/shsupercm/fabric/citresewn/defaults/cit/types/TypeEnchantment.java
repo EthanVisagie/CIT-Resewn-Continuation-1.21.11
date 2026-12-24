@@ -1,13 +1,13 @@
 package shcm.shsupercm.fabric.citresewn.defaults.cit.types;
 
 import io.shcm.shsupercm.fabric.fletchingtable.api.Entrypoint;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -151,7 +151,7 @@ public class TypeEnchantment extends CITType {
 
     public RenderType getArmorGlintLayer() {
         if (this.armorGlintLayer == null) {
-            RenderSetup.RenderSetupBuilder builder = RenderSetup.builder(getRenderPipeline())
+            RenderSetup.RenderSetupBuilder builder = RenderSetup.nonOitBuilder(getRenderPipeline())
                     .withTexture("Sampler0", this.texture)
                     .setTextureTransform(getArmorTextureTransform())
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
@@ -163,7 +163,7 @@ public class TypeEnchantment extends CITType {
     }
 
     private RenderType createItemGlintLayer(String kind) {
-        RenderSetup.RenderSetupBuilder builder = RenderSetup.builder(getRenderPipeline())
+        RenderSetup.RenderSetupBuilder builder = RenderSetup.nonOitBuilder(getRenderPipeline())
                 .withTexture("Sampler0", this.texture)
                 .setTextureTransform(getItemTextureTransform());
 
