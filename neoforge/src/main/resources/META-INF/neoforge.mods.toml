@@ -1,0 +1,49 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+issueTrackerURL="https://github.com/EthanVisagie/CIT-Resewn-Continuation-1.21.11/issues"
+
+[[mods]]
+modId="citresewn"
+version="${mod_version}"
+displayName="CIT Resewn Continuation"
+displayURL="https://github.com/EthanVisagie/CIT-Resewn-Continuation-1.21.11"
+logoFile="assets/citresewn/logo.png"
+authors="SHsuperCM"
+description='''Unofficial continuation of CIT Resewn for modern Minecraft versions.'''
+
+[[mods]]
+modId="citresewn_defaults"
+version="${mod_version}"
+displayName="CIT Resewn Continuation: Defaults"
+displayURL="https://github.com/EthanVisagie/CIT-Resewn-Continuation-1.21.11"
+logoFile="assets/citresewn-defaults/logo.png"
+authors="SHsuperCM"
+description='''Default CIT types and conditions bundled with CIT Resewn Continuation.'''
+
+[[mixins]]
+config="citresewn.mixins.json"
+
+[[mixins]]
+config="citresewn-defaults.mixins.json"
+
+[[dependencies.citresewn]]
+modId="neoforge"
+type="required"
+versionRange="${neoforge_range}"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.citresewn]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_range}"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.citresewn]]
+modId="cloth_config"
+type="optional"
+versionRange="[26.4,)"
+ordering="AFTER"
+side="CLIENT"

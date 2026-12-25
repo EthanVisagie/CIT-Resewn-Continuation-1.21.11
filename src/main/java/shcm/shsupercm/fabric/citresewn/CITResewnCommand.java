@@ -3,29 +3,27 @@ package shcm.shsupercm.fabric.citresewn;
 import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import shcm.shsupercm.fabric.citresewn.cit.*;
 import shcm.shsupercm.fabric.citresewn.config.CITResewnConfig;
 import shcm.shsupercm.fabric.citresewn.pack.format.PropertyKey;
 import shcm.shsupercm.fabric.citresewn.pack.format.PropertyValue;
+import shcm.shsupercm.fabric.citresewn.platform.Platform;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
-
 /**
- * Logic for the /citresewn client command. Only enabled when Fabric API is present.<br>
+ * Logic for the /citresewn client command. Registered by each loader's entrypoint (needs Fabric API on Fabric).<br>
  * Structure:
  * <pre>
  * /citresewn - General info command
@@ -40,37 +38,36 @@ public class CITResewnCommand {
     public static boolean openConfig = false;
 
     /**
-     * Registers all of CIT Resewn's commands.
+     * Builds the /citresewn command tree.
+     * @param feedback sends a chat message to the command's source
      */
-    public static void register() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(
-                ClientCommands.literal("citresewn").executes(context -> {
-                    context.getSource().sendFeedback(Component.literal("CIT Resewn v" + FabricLoader.getInstance().getModContainer("citresewn").orElseThrow().getMetadata().getVersion() + ":"));
-                    context.getSource().sendFeedback(Component.literal("  Registered: " + CITRegistry.TYPES.values().stream().distinct().count() + " types and " + CITRegistry.CONDITIONS.values().stream().distinct().count() + " conditions"));
+    public static <S> LiteralArgumentBuilder<S> build(BiConsumer<S, Component> feedback) {
+        return LiteralArgumentBuilder.<S>literal("citresewn").executes(context -> {
+                    feedback.accept(context.getSource(), Component.literal("CIT Resewn v" + Platform.getModVersion("citresewn") + ":"));
+                    feedback.accept(context.getSource(), Component.literal("  Registered: " + CITRegistry.TYPES.values().stream().distinct().count() + " types and " + CITRegistry.CONDITIONS.values().stream().distinct().count() + " conditions"));
 
                     final boolean active = CITResewnConfig.INSTANCE.enabled && ActiveCITs.isActive();
-                    context.getSource().sendFeedback(Component.literal("  Active: " + (active ? "yes" : ("no, " + (CITResewnConfig.INSTANCE.enabled ? "no cit packs loaded" : "disabled in config")))));
+                    feedback.accept(context.getSource(), Component.literal("  Active: " + (active ? "yes" : ("no, " + (CITResewnConfig.INSTANCE.enabled ? "no cit packs loaded" : "disabled in config")))));
                     if (active) {
-                        context.getSource().sendFeedback(Component.literal("   Loaded: " + ActiveCITs.getActive().cits.values().stream().mapToLong(Collection::size).sum() + " CITs from " + ActiveCITs.getActive().cits.values().stream().flatMap(Collection::stream).map(cit -> cit.packName).distinct().count() + " resourcepacks"));
+                        feedback.accept(context.getSource(), Component.literal("   Loaded: " + ActiveCITs.getActive().cits.values().stream().mapToLong(Collection::size).sum() + " CITs from " + ActiveCITs.getActive().cits.values().stream().flatMap(Collection::stream).map(cit -> cit.packName).distinct().count() + " resourcepacks"));
                     }
-                    context.getSource().sendFeedback(Component.literal(""));
+                    feedback.accept(context.getSource(), Component.literal(""));
 
                     return 1;
                 })
-                .then(literal("config")
+                .then(LiteralArgumentBuilder.<S>literal("config")
                         .executes(context -> { //citresewn config
                             openConfig = true;
 
                             return 1;
                         }))
-                .then(literal("analyze")
-                        .then(literal("pack")
-                                .then(argument("pack", new LoadedCITPackArgument())
+                .then(LiteralArgumentBuilder.<S>literal("analyze")
+                        .then(LiteralArgumentBuilder.<S>literal("pack")
+                                .then(RequiredArgumentBuilder.<S, String>argument("pack", new LoadedCITPackArgument())
                                         .executes(context -> { //citresewn analyze <pack>
                                             final String pack = context.getArgument("pack", String.class);
                                             if (ActiveCITs.isActive()) {
-                                                context.getSource().sendFeedback(Component.literal("Analyzed CIT data of \"" + pack + "\u00a7r\":"));
+                                                feedback.accept(context.getSource(), Component.literal("Analyzed CIT data of \"" + pack + "\u00a7r\":"));
 
                                                 List<Component> builder = new ArrayList<>();
 
@@ -79,9 +76,9 @@ public class CITResewnCommand {
                                                         if (value.packName().equals(pack))
                                                             builder.add(Component.literal("  " + entry.getKey().toString() + (value.keyMetadata() == null ? "" : "." + value.keyMetadata()) + " = " + value.value()));
                                                 if (!builder.isEmpty()) {
-                                                    context.getSource().sendFeedback(Component.literal(" Global Properties:"));
+                                                    feedback.accept(context.getSource(), Component.literal(" Global Properties:"));
                                                     for (Component text : builder)
-                                                        context.getSource().sendFeedback(text);
+                                                        feedback.accept(context.getSource(), text);
 
                                                     builder.clear();
                                                 }
@@ -93,9 +90,9 @@ public class CITResewnCommand {
                                                             builder.add(Component.literal("  " + CITRegistry.idOfType(entry.getKey()).toString() + " = " + count));
                                                     }
                                                 if (!builder.isEmpty()) {
-                                                    context.getSource().sendFeedback(Component.literal(" Types:"));
+                                                    feedback.accept(context.getSource(), Component.literal(" Types:"));
                                                     for (Component text : builder)
-                                                        context.getSource().sendFeedback(text);
+                                                        feedback.accept(context.getSource(), text);
 
                                                     builder.clear();
                                                 }
@@ -106,17 +103,15 @@ public class CITResewnCommand {
                                                         .flatMap(cit -> Arrays.stream(cit.conditions))
                                                         .toList();
                                                 if (!conditions.isEmpty())
-                                                    context.getSource().sendFeedback(Component.literal(" Utilizing " + conditions.size() + " conditions(" + conditions.stream().map(Object::getClass).distinct().count() + " unique condition types)"));
+                                                    feedback.accept(context.getSource(), Component.literal(" Utilizing " + conditions.size() + " conditions(" + conditions.stream().map(Object::getClass).distinct().count() + " unique condition types)"));
                                             } else
-                                                context.getSource().sendFeedback(Component.literal("Not active"));
+                                                feedback.accept(context.getSource(), Component.literal("Not active"));
 
                                             return 1;
                                         })
                                 )
                         )
-                  )
-            );
-        });
+                  );
     }
 
     /**

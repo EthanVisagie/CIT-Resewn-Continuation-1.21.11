@@ -1,10 +1,10 @@
 package shcm.shsupercm.fabric.citresewn.defaults;
 
-import net.fabricmc.api.ClientModInitializer;
-
-public class CITResewnDefaults implements ClientModInitializer {
-    @Override
-    public void onInitializeClient() {
+public class CITResewnDefaults {
+    /**
+     * Shared client setup, called by each loader's entrypoint.
+     */
+    public static void init() {
         CITResewnDefaultsCompatAPI.initAll();
     }
 }
