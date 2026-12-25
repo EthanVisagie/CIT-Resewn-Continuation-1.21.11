@@ -1,60 +1,50 @@
 package shcm.shsupercm.fabric.citresewn.platform;
 
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Path;
-import java.util.HashSet;
-import java.util.ServiceLoader;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-public final class Platform {
-    private Platform() {
-    }
+/**
+ * Everything the shared code needs from the mod loader.<br>
+ * This is the Fabric version. The NeoForge build swaps it for the class with the same name in the neoforge module, so keep both in sync.
+ */
+public final class Platform { private Platform() {}
+    /**
+     * An extension object registered by a mod.
+     * @param namespace the mod's id, with CIT Resewn's own modules sharing "citresewn"
+     */
+    public record Provided<T>(String namespace, T entrypoint) {}
 
     public static boolean isModLoaded(String modId) {
-        ModList modList = ModList.get();
-        return modList != null && modList.isLoaded(normalizeModId(modId));
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     public static boolean isDevelopmentEnvironment() {
-        return !FMLEnvironment.isProduction();
+        return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
 
     public static Path getConfigDir() {
-        return FMLPaths.CONFIGDIR.get();
+        return FabricLoader.getInstance().getConfigDir();
     }
 
     public static String getModVersion(String modId) {
-        ModList modList = ModList.get();
-        if (modList == null)
-            return "unknown";
-        return modList.getModContainerById(normalizeModId(modId))
-                .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("unknown");
+        return FabricLoader.getInstance().getModContainer(modId).orElseThrow().getMetadata().getVersion().getFriendlyString();
     }
 
+    /**
+     * Safe to call while mixins are still being set up.
+     */
     public static Set<String> getLoadedModIds() {
-        ModList modList = ModList.get();
-        if (modList == null)
-            return Set.of();
-        Set<String> ids = new HashSet<>();
-        for (var mod : modList.getMods())
-            ids.add(mod.getModId().replace('-', '_'));
-        return ids;
+        return FabricLoader.getInstance().getAllMods().stream().map(mod -> mod.getMetadata().getId()).collect(Collectors.toSet());
     }
 
-    public static <T> Iterable<T> services(Class<T> type) {
-        return ServiceLoader.load(type, Platform.class.getClassLoader());
-    }
-
-    public static String normalizeModId(String modId) {
-        if (modId.equals("citresewn-defaults"))
-            return "citresewn_defaults";
-        if (modId.equals("cloth-config2") || modId.equals("cloth-config"))
-            return "cloth_config";
-        return modId.replace('-', '_');
+    public static <T> List<Provided<T>> getEntrypoints(String key, Class<T> type) {
+        return FabricLoader.getInstance().getEntrypointContainers(key, type).stream().map(container -> {
+            String namespace = container.getProvider().getMetadata().getId();
+            return new Provided<>(namespace.equals("citresewn-defaults") ? "citresewn" : namespace, container.getEntrypoint());
+        }).toList();
     }
 }

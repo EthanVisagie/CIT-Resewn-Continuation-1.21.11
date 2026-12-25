@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import shcm.shsupercm.fabric.citresewn.platform.Platform;
-
 import java.util.function.Function;
 
 /**
@@ -56,7 +55,9 @@ public class CITResewnConfigScreenFactory {
 
                     .setYesNoTextSupplier((b) -> {
                         if (b != currentScreen.prevToggle) {
-                            Function<Screen, Screen> defaultsFactory = getDefaultsFactoryReflectively();
+                            Function<Screen, Screen> defaultsFactory = (Function<Screen, Screen>) Platform.getEntrypoints(DEFAULTS_CONFIG_ENTRYPOINT, Function.class).stream().map(Platform.Provided::entrypoint).findAny().orElse(null);
+                            if (defaultsFactory == null)
+                                defaultsFactory = getDefaultsFactoryReflectively();
                             if (defaultsFactory != null)
                                 Minecraft.getInstance().setScreenAndShow((Screen) defaultsFactory.apply(create(parent)));
 

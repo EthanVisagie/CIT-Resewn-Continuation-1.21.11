@@ -45,6 +45,13 @@ body:
       placeholder: e.g. https://mclo.gs/XXXXXXX
     validations:
       required: false
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft, loader and CIT Resewn versions
+      placeholder: Minecraft 26.4.1, NeoForge 26.4.1.5-beta, CIT Resewn fork.17
+    validations:
+      required: true
   - type: dropdown
     id: loader
     attributes:

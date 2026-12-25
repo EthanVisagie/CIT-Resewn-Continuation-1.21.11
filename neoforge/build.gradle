@@ -1,0 +1,83 @@
+// Builds the NeoForge jar from the same sources as Fabric.
+// Minecraft 26.1+ ships with Mojang's names on both loaders, so nothing needs remapping.
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+version = "${property('mod.version')}+${property('deps.minecraft')}"
+group = 'shcm.shsupercm.fabric.citresewn'
+
+repositories {
+    maven { url 'https://maven.shedaniel.me/' }
+}
+
+neoForge {
+    enable {
+        version = project.property('deps.neoforge')
+        // Decompiling Minecraft is slow and only useful for browsing its source in an IDE.
+        disableRecompilation = true
+    }
+
+    mods {
+        citresewn {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        client {
+            client()
+        }
+    }
+}
+
+dependencies {
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${property('deps.cloth-config')}"
+}
+
+sourceSets.main {
+    java {
+        srcDir rootProject.file('src/main/java')
+        srcDir rootProject.file('defaults/src/main/java')
+
+        // Fabric-only classes. Platform is swapped for this module's own version.
+        exclude { it.file == rootProject.file('src/main/java/shcm/shsupercm/fabric/citresewn/platform/Platform.java') }
+        exclude '**/platform/fabric/**'
+        exclude '**/config/CITResewnModMenu.java'
+        exclude '**/config/CITResewnDefaultsModMenu.java'
+    }
+    resources {
+        srcDir rootProject.file('src/main/resources')
+        srcDir rootProject.file('defaults/src/main/resources')
+
+        exclude 'fabric.mod.json'
+        exclude '*.accesswidener'
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+base {
+    archivesName = "${property('mod.jarname')}-neoforge"
+}
+
+processResources {
+    def values = [
+            'mod_version': project.version.toString(),
+            'minecraft_range': project.property('mod.minecraft-range'),
+            'neoforge_range': project.property('mod.neoforge-range')
+    ]
+    inputs.properties values
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand values
+    }
+}
+
+jar {
+    from rootProject.file('LICENSE')
+}

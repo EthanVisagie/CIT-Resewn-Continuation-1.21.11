@@ -1,26 +1,23 @@
-plugins.apply 'dev.architectury.loom'
+plugins.apply 'net.fabricmc.fabric-loom'
 plugins.apply 'io.shcm.shsupercm.fabric.fletchingtable'
 
 version = "${property('mod.version')}+${stonecutter.current.version}"
 group = 'shcm.shsupercm.fabric.citresewn'
 
 repositories {
-    maven { url 'https://maven.neoforged.net/releases/' }
     maven { url 'https://maven.terraformersmc.com/releases/' }
     maven { url 'https://maven.shedaniel.me/' }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${stonecutter.current.version}"
-    mappings loom.officialMojangMappings()
 
-    neoForge "net.neoforged:neoforge:${property('deps.neoforge')}"
-    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${property('deps.cloth-config')}"
-}
+    implementation "net.fabricmc:fabric-loader:${property('deps.fabric-loader')}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${property('deps.fabric-api')}"
+    compileOnly "com.terraformersmc:modmenu:${property('deps.modmenu')}"
+    compileOnly "me.shedaniel.cloth:cloth-config-fabric:${property('deps.cloth-config')}"
 
-loom {
-    runConfigs.client.ideConfigGenerated = false
-    runConfigs.server.ideConfigGenerated = false
+    include stonecutter.node.sibling("defaults").project
 }
 
 fletchingTable {
@@ -30,27 +27,19 @@ fletchingTable {
     defaultMixinEnvironment = "auto"
 }
 
-sourceSets {
-    main {
-        java.setSrcDirs([
-                file("$buildDir/chiseledSrc/main/java"),
-                rootProject.file("defaults/versions/${stonecutter.current.version}/build/chiseledSrc/main/java")
-        ])
-        resources.setSrcDirs([
-                file("$buildDir/chiseledSrc/main/resources"),
-                rootProject.file("defaults/versions/${stonecutter.current.version}/build/chiseledSrc/main/resources")
-        ])
-        resources {
-            exclude 'fabric.mod.json'
-            exclude '*.accesswidener'
-        }
+loom {
+    validateAccessWidener {
+        enabled = false
     }
+
+    runConfigs.client.ideConfigGenerated = false
+    runConfigs.server.ideConfigGenerated = false
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 base {
@@ -58,28 +47,18 @@ base {
 }
 
 processResources {
-    dependsOn tasks.named('setupChiseledBuild')
-    dependsOn project(":defaults:${stonecutter.current.version}").tasks.named('setupChiseledBuild')
-
     inputs.property 'mod_version', version
     inputs.property 'mod_target_mc', project.property('mod.target-mc')
 
-    exclude 'fabric.mod.json'
-    exclude '*.accesswidener'
-
-    filesMatching('META-INF/neoforge.mods.toml') {
+    filesMatching('fabric.mod.json') {
         expand 'mod_version': version, 'mod_target_mc': project.property('mod.target-mc')
+        filter { String line ->
+            if (line.contains('// ACCESS_WIDENER')) {
+                return ''
+            }
+            return line
+        }
     }
-}
-
-compileJava {
-    dependsOn tasks.named('setupChiseledBuild')
-    dependsOn project(":defaults:${stonecutter.current.version}").tasks.named('setupChiseledBuild')
-}
-
-sourcesJar {
-    dependsOn tasks.named('setupChiseledBuild')
-    dependsOn project(":defaults:${stonecutter.current.version}").tasks.named('setupChiseledBuild')
 }
 
 jar {
@@ -106,10 +85,10 @@ if (stonecutter.current.isActive) {
             token = TOKEN_MODRINTH
             projectId = property('publish.modrinth.id')
             uploadFile = remapJar
-            changelog = java.nio.file.Files.readString(rootProject.file("Changelog.md").toPath())
+            changelog = java.nio.file.Files.readString(rootProject.file("CHANGELOG.md").toPath())
             versionNumber = version
             versionName = "v" + version
-            versionType = 'beta'
+            versionType = 'release'
             additionalFiles = [sourcesJar.outputs.getFiles().singleFile]
             gameVersions = Arrays.asList(property('publish.target-mc').split(","))
         }
@@ -119,12 +98,12 @@ if (stonecutter.current.isActive) {
             project {
                 id = property('publish.curseforge.id')
                 changelogType = 'markdown'
-                changelog = rootProject.file('Changelog.md')
-                releaseType = 'beta'
+                changelog = rootProject.file('CHANGELOG.md')
+                releaseType = 'release'
                 mainArtifact(remapJar) {
                     displayName = "v" + version
                 }
-                addGameVersion 'NeoForge'
+                addGameVersion 'Fabric'
                 for (String version : property('publish.target-mc').split(","))
                     addGameVersion version
             }

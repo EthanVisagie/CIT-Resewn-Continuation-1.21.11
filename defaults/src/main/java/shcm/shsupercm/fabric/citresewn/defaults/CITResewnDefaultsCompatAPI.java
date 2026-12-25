@@ -1,6 +1,5 @@
 package shcm.shsupercm.fabric.citresewn.defaults;
 
-import io.shcm.shsupercm.fabric.fletchingtable.api.Entrypoint;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -20,14 +19,15 @@ public abstract class CITResewnDefaultsCompatAPI {
      */
     public static final String ENTRYPOINT = "citresewn:defaults_compat";
 
-    @Entrypoint(Entrypoint.CLIENT)
     public static void initAll() {
-        for (CITResewnDefaultsCompatAPI compat : Platform.services(CITResewnDefaultsCompatAPI.class))
-            compat.onInitializeClient();
+        for (Platform.Provided<CITResewnDefaultsCompatAPI> compat : Platform.getEntrypoints(CITResewnDefaultsCompatAPI.ENTRYPOINT, CITResewnDefaultsCompatAPI.class))
+            compat.entrypoint().onInitializeClient();
     }
 
-    public void onInitializeClient() {
-    }
+    /**
+     * Called once during client setup. Register slot redirects here.
+     */
+    public abstract void onInitializeClient();
 
     /**
      * Registers a slot redirect for type=armor

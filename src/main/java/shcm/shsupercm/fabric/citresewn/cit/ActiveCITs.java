@@ -8,8 +8,8 @@ import shcm.shsupercm.fabric.citresewn.cit.builtin.conditions.core.*;
 import shcm.shsupercm.fabric.citresewn.config.CITResewnConfig;
 import shcm.shsupercm.fabric.citresewn.pack.GlobalProperties;
 import shcm.shsupercm.fabric.citresewn.pack.PackParser;
-import shcm.shsupercm.fabric.citresewn.mixin.ModelLoaderMixin;
 import shcm.shsupercm.fabric.citresewn.platform.Platform;
+import shcm.shsupercm.fabric.citresewn.mixin.ModelLoaderMixin;
 
 import java.util.*;
 
@@ -63,8 +63,8 @@ public class ActiveCITs { private ActiveCITs() {}
 	 */
     public static void load(ResourceManager resourceManager, ProfilerFiller profiler) {
         profiler.push("citresewn:disposing");
-        for (CITDisposable disposable : Platform.services(CITDisposable.class))
-            disposable.dispose();
+        for (Platform.Provided<CITDisposable> disposable : Platform.getEntrypoints(CITDisposable.ENTRYPOINT, CITDisposable.class))
+            disposable.entrypoint().dispose();
 
         for (CITTypeContainer<? extends CITType> typeContainer : CITRegistry.TYPES.values())
             typeContainer.unload();

@@ -19,7 +19,7 @@
   // ACCESS_WIDENER
   "entrypoints": {
     "client": [
-      "shcm.shsupercm.fabric.citresewn.CITResewn"
+      "shcm.shsupercm.fabric.citresewn.platform.fabric.CITResewnFabric"
     ],
     "modmenu": [
       "shcm.shsupercm.fabric.citresewn.config.CITResewnModMenu"

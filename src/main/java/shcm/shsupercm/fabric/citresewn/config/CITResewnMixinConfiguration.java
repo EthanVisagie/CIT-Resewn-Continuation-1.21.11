@@ -34,7 +34,8 @@ public class CITResewnMixinConfiguration implements IMixinConfigPlugin {
 
         this.broken_paths = launchConfig.broken_paths;
 
-        mods.addAll(Platform.getLoadedModIds());
+        for (String modId : Platform.getLoadedModIds())
+            mods.add(modId.replace('-', '_'));
     }
 
     @Override

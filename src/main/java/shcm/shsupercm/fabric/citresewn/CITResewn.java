@@ -1,10 +1,5 @@
 package shcm.shsupercm.fabric.citresewn;
 
-import io.shcm.shsupercm.fabric.fletchingtable.api.Entrypoint;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import shcm.shsupercm.fabric.citresewn.config.CITResewnConfig;
@@ -13,16 +8,14 @@ import shcm.shsupercm.fabric.citresewn.cit.CITRegistry;
 /**
  * Main initializer for CIT Resewn. Contains various internal utilities(just logging for now).
  */
-@Mod(value = "citresewn", dist = Dist.CLIENT)
 public class CITResewn {
     public static final Logger LOG = LogManager.getLogger("CITResewn");
-    @Entrypoint(Entrypoint.CLIENT)
-    public static CITResewn INSTANCE;
 
-    public CITResewn(IEventBus modBus) {
-        INSTANCE = this;
+    /**
+     * Shared client setup, called by each loader's entrypoint.
+     */
+    public static void init() {
         CITRegistry.registerAll();
-        NeoForge.EVENT_BUS.addListener(CITResewnCommand::register);
     }
 
     /**

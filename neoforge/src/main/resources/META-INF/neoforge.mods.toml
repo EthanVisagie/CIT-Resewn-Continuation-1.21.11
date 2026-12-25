@@ -10,7 +10,7 @@ displayName="CIT Resewn Continuation"
 displayURL="https://github.com/EthanVisagie/CIT-Resewn-Continuation"
 logoFile="assets/citresewn/logo.png"
 authors="SHsuperCM"
-description='''Unofficial continuation of CIT Resewn for modern NeoForge versions.'''
+description='''Unofficial continuation of CIT Resewn for modern Minecraft versions.'''
 
 [[mods]]
 modId="citresewn_defaults"
@@ -30,27 +30,20 @@ config="citresewn-defaults.mixins.json"
 [[dependencies.citresewn]]
 modId="neoforge"
 type="required"
-versionRange="[21.10,)"
+versionRange="${neoforge_range}"
 ordering="NONE"
 side="CLIENT"
 
 [[dependencies.citresewn]]
 modId="minecraft"
 type="required"
-versionRange="[${mod_target_mc},)"
+versionRange="${minecraft_range}"
 ordering="NONE"
 side="CLIENT"
 
 [[dependencies.citresewn]]
 modId="cloth_config"
 type="optional"
-versionRange="[20,)"
-ordering="AFTER"
-side="CLIENT"
-
-[[dependencies.citresewn_defaults]]
-modId="citresewn"
-type="required"
-versionRange="[${mod_version},)"
+versionRange="[26.4,)"
 ordering="AFTER"
 side="CLIENT"

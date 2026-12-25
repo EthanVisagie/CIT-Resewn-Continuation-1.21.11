@@ -4,11 +4,11 @@ import net.minecraft.IdentifierException;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import shcm.shsupercm.fabric.citresewn.CITResewn;
-import shcm.shsupercm.fabric.citresewn.platform.Platform;
 import shcm.shsupercm.fabric.citresewn.pack.format.PropertyGroup;
 import shcm.shsupercm.fabric.citresewn.pack.format.PropertyKey;
 import shcm.shsupercm.fabric.citresewn.pack.format.PropertyValue;
 import shcm.shsupercm.fabric.citresewn.api.CITGlobalProperties;
+import shcm.shsupercm.fabric.citresewn.platform.Platform;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,8 +53,8 @@ public class GlobalProperties extends PropertyGroup {
         for (CITGlobalProperties handler : shcm.shsupercm.fabric.citresewn.cit.BuiltinEntrypoints.globalProperties())
             callHandler("citresewn", handler, visited);
 
-        for (CITGlobalProperties handler : Platform.services(CITGlobalProperties.class))
-            callHandler("citresewn", handler, visited);
+        for (Platform.Provided<CITGlobalProperties> provided : Platform.getEntrypoints(CITGlobalProperties.ENTRYPOINT, CITGlobalProperties.class))
+            callHandler(provided.namespace(), provided.entrypoint(), visited);
     }
 
     private void callHandler(String namespace, CITGlobalProperties handler, Set<CITGlobalProperties> visited) {

@@ -4,11 +4,12 @@
   "package": "shcm.shsupercm.fabric.citresewn.mixin",
   "plugin": "shcm.shsupercm.fabric.citresewn.config.CITResewnMixinConfiguration",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [
+  "client": [
     "AtlasLoaderMixin",
     "AtlasPreparationMixin",
     "ChatScreenMixin",
     "ModelLoaderMixin",
+    "PathPackResourcesAccessor",
     "ResourceFinderMixin",
     "broken_paths.AbstractFileResourcePackMixin",
     "broken_paths.IdentifierMixin",

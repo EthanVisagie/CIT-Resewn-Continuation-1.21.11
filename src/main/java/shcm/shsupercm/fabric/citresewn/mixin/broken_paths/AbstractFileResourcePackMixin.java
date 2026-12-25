@@ -1,7 +1,7 @@
 package shcm.shsupercm.fabric.citresewn.mixin.broken_paths;
 
 import net.minecraft.IdentifierException;
-import net.minecraft.server.packs.AbstractPackResources;
+import net.minecraft.server.packs.AbstractPackMetadataResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
@@ -19,7 +19,7 @@ import shcm.shsupercm.fabric.citresewn.config.BrokenPaths;
  * @see BrokenPaths
  * @see ResourcePackCompatibilityMixin
  */
-@Mixin(AbstractPackResources.class)
+@Mixin(AbstractPackMetadataResources.class)
 public abstract class AbstractFileResourcePackMixin implements PackResources {
 
     @SuppressWarnings({"unchecked"})
@@ -27,7 +27,7 @@ public abstract class AbstractFileResourcePackMixin implements PackResources {
     public <T extends PackMetadataSection> void citresewn$brokenpaths$parseMetadata(MetadataSectionType<T> metaReader, CallbackInfoReturnable<T> cir) {
         if (cir.getReturnValue() != null) try {
             for (String namespace : getNamespaces(PackType.CLIENT_RESOURCES)) {
-                listResources(PackType.CLIENT_RESOURCES, namespace, "", (Identifier, inputStreamInputSupplier) -> {
+                listResources(PackType.CLIENT_RESOURCES, namespace, "", (identifier, inputStreamInputSupplier) -> {
                 });
             }
         } catch (IdentifierException e) {

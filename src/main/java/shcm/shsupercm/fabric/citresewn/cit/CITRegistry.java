@@ -57,15 +57,15 @@ public final class CITRegistry { private CITRegistry(){}
         for (CITConditionContainer<?> container : BuiltinEntrypoints.conditionContainers())
             registerConditionContainer("citresewn", container);
 
-        for (CITConditionContainer<?> container : Platform.services(CITConditionContainer.class))
-            registerConditionContainer("citresewn", container);
+        for (var provided : Platform.getEntrypoints(CITConditionContainer.ENTRYPOINT, CITConditionContainer.class))
+            registerConditionContainer(provided.namespace(), provided.entrypoint());
 
         info("Registering CIT Types");
         for (CITTypeContainer<?> container : BuiltinEntrypoints.typeContainers())
             registerTypeContainer("citresewn", container);
 
-        for (CITTypeContainer<?> container : Platform.services(CITTypeContainer.class))
-            registerTypeContainer("citresewn", container);
+        for (var provided : Platform.getEntrypoints(CITTypeContainer.ENTRYPOINT, CITTypeContainer.class))
+            registerTypeContainer(provided.namespace(), provided.entrypoint());
     }
 
     private static void registerConditionContainer(String namespace, CITConditionContainer<?> container) {

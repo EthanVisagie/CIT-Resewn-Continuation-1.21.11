@@ -57,11 +57,11 @@ public class TypeArmor extends CITType {
             }
 
         for (PropertyValue propertyValue : properties.get("citresewn", "texture")) {
-            Identifier Identifier = resolveAsset(properties.identifier, propertyValue, "textures", ".png", resourceManager);
-            if (Identifier == null)
+            Identifier identifier = resolveAsset(properties.identifier, propertyValue, "textures", ".png", resourceManager);
+            if (identifier == null)
                 throw new CITParsingException("Could not resolve texture", properties, propertyValue.position());
 
-            textures.put(propertyValue.keyMetadata(), Identifier);
+            textures.put(propertyValue.keyMetadata(), identifier);
         }
         if (textures.size() == 0)
             throw new CITParsingException("Texture not specified", properties, -1);
