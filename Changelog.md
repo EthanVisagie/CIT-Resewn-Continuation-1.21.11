@@ -1,3 +1,13 @@
+## 1.2.2-fork.17+26.4.1
+
+NeoForge beta for Minecraft 26.4 and 26.4.1. One jar supports both versions.
+
+### What's new
+
+* NeoForge is back with the latest fixes for custom item models, armor, elytra and enchantment glints.
+* Rules that match a name, lore or custom data can now override a server-supplied `item_model`. General rules still respect the server's model.
+* Fixed a reload issue that could prevent add-ons from clearing old resource pack settings.
+
 ## 1.2.2-fork.16+26.4.1
 
 ### Fixed

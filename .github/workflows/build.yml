@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - port/26.4
+      - port/26.4-neoforge
   pull_request:
   workflow_dispatch:
 
