@@ -62,10 +62,11 @@ public class TypeItem extends CITType {
     private final Map<String, Identifier> replacementTextures = new LinkedHashMap<>();
     private final Map<Identifier, Identifier> generatedTextureModelIds = new LinkedHashMap<>();
     private boolean warnedTextureOnly;
+    public boolean showTrims = true;
 
     @Override
     public Set<PropertyKey> typeProperties() {
-        return Set.of(PropertyKey.of("model"), PropertyKey.of("texture"), PropertyKey.of("tile"));
+        return Set.of(PropertyKey.of("model"), PropertyKey.of("texture"), PropertyKey.of("tile"), PropertyKey.of("showtrims"));
     }
 
     @Override
@@ -154,6 +155,10 @@ public class TypeItem extends CITType {
                 warn("Texture-only item CITs without a base texture are not ported to 26.1 yet", textureProperties.iterator().next(), properties);
             }
         }
+
+        PropertyValue showTrimsProp = properties.getLastWithoutMetadata("citresewn", "showtrims");
+        if (showTrimsProp != null)
+            this.showTrims = Boolean.parseBoolean(showTrimsProp.value());
     }
 
     public Map<Identifier, ClientItem> createItemAssets(ResourceManager resourceManager) {
