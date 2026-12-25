@@ -13,6 +13,7 @@ import shcm.shsupercm.fabric.citresewn.cit.CITCondition;
 import shcm.shsupercm.fabric.citresewn.cit.CITContext;
 import shcm.shsupercm.fabric.citresewn.cit.CITParsingException;
 import shcm.shsupercm.fabric.citresewn.cit.CITType;
+import shcm.shsupercm.fabric.citresewn.defaults.cit.conditions.ConditionComponents;
 import shcm.shsupercm.fabric.citresewn.defaults.cit.conditions.ConditionItems;
 import shcm.shsupercm.fabric.citresewn.pack.CitCompatTextures;
 import shcm.shsupercm.fabric.citresewn.pack.format.PropertyGroup;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.renderer.item.ClientItem;
@@ -62,6 +64,10 @@ public class TypeItem extends CITType {
     private final Map<String, Identifier> replacementTextures = new LinkedHashMap<>();
     private final Map<Identifier, Identifier> generatedTextureModelIds = new LinkedHashMap<>();
     private boolean warnedTextureOnly;
+    /**
+     * Whether this CIT matches on item components(name, lore, custom data...) and not just on the kind of item.
+     */
+    private boolean matchesComponents;
 
     @Override
     public Set<PropertyKey> typeProperties() {
@@ -70,6 +76,8 @@ public class TypeItem extends CITType {
 
     @Override
     public void load(List<CITCondition> conditions, PropertyGroup properties, ResourceManager resourceManager) throws CITParsingException {
+        this.matchesComponents = conditions.stream().anyMatch(condition -> condition instanceof ConditionComponents);
+
         for (CITCondition condition : conditions)
             if (condition instanceof ConditionItems conditionItems)
                 for (Item item : conditionItems.items)
@@ -518,11 +526,7 @@ public class TypeItem extends CITType {
         if (this.generatedItemModelId != null)
             return this.generatedItemModelId;
 
-        Identifier itemModelId = normalizeItemModelId(stack.get(DataComponents.ITEM_MODEL));
-        if (itemModelId == null)
-            itemModelId = itemModelId(stack.getItem());
-
-        return this.generatedTextureModelIds.get(itemModelId);
+        return this.generatedTextureModelIds.get(itemModelId(stack.getItem()));
     }
 
     private static Identifier asModelId(Identifier resourceIdentifier) {
@@ -583,17 +587,6 @@ public class TypeItem extends CITType {
         return Identifier.fromNamespaceAndPath(itemId.getNamespace(), "item/" + itemId.getPath());
     }
 
-    private static Identifier normalizeItemModelId(Identifier itemModelId) {
-        if (itemModelId == null)
-            return null;
-
-        String path = itemModelId.getPath();
-        if (!path.contains("/"))
-            return Identifier.fromNamespaceAndPath(itemModelId.getNamespace(), "item/" + path);
-
-        return itemModelId;
-    }
-
     public static class Container extends CITTypeContainer<TypeItem> {
         public Container() {
             super(TypeItem.class, TypeItem::new, "item");
@@ -625,12 +618,22 @@ public class TypeItem extends CITType {
 
         public CIT<TypeItem> getRealTimeCIT(CITContext context) {
             Set<CIT<TypeItem>> loadedForItemType = loadedTyped.get(context.stack.getItem());
-            if (loadedForItemType != null)
+            if (loadedForItemType != null) {
+                boolean customItemModel = hasCustomItemModel(context.stack);
                 for (CIT<TypeItem> cit : loadedForItemType)
-                    if (cit.type.supportsItemModelOverride() && cit.test(context))
+                    if ((!customItemModel || cit.type.matchesComponents) && cit.type.supportsItemModelOverride() && cit.test(context))
                         return cit;
+            }
 
             return null;
+        }
+
+        /**
+         * Servers and mods can give a stack its own look through the item_model component.<br>
+         * Only CITs that match on components may replace it, so that CITs for every item of a kind leave it alone.
+         */
+        private static boolean hasCustomItemModel(ItemStack stack) {
+            return !Objects.equals(stack.get(DataComponents.ITEM_MODEL), stack.typeHolder().components().get(DataComponents.ITEM_MODEL));
         }
     }
 
