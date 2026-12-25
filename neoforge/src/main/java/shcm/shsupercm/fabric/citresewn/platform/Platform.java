@@ -6,7 +6,9 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,16 +47,26 @@ public final class Platform { private Platform() {}
         return FMLLoader.getCurrent().getLoadingModList().getMods().stream().map(mod -> mod.getModId()).collect(Collectors.toSet());
     }
 
+    // Reuse the same service on reload so cleanup reaches the instance that handled the pack.
+    private static final Map<Class<?>, List<?>> SERVICES = new HashMap<>();
+
     /**
      * NeoForge has no named entrypoints, so mods provide these as Java services instead.
      */
-    public static <T> List<Provided<T>> getEntrypoints(String key, Class<T> type) {
+    @SuppressWarnings("unchecked") // Each entry is populated only with providers of its key type.
+    public static synchronized <T> List<Provided<T>> getEntrypoints(String key, Class<T> type) {
         if (!type.getName().startsWith("shcm.shsupercm.fabric.citresewn."))
             return List.of();
 
-        return ServiceLoader.load(type, Platform.class.getClassLoader()).stream()
+        List<?> cached = SERVICES.get(type);
+        if (cached != null)
+            return (List<Provided<T>>) cached;
+
+        List<Provided<T>> services = ServiceLoader.load(type, Platform.class.getClassLoader()).stream()
                 .map(provider -> new Provided<>(namespaceOf(provider.type()), provider.get()))
                 .toList();
+        SERVICES.put(type, services);
+        return services;
     }
 
     private static String namespaceOf(Class<?> type) {
